@@ -293,6 +293,17 @@ void UFDSBattleAuthority::UpdateWaitingState()
     {
         return (static_cast<uint8>(Slot.Player->_isReadyCheck) & static_cast<uint8>(EHypePlayerStateIsReadyFlags::Lobby)) != 0;
     };
+    // Hold the countdown after the second player arrives: the first player's game sometimes never showed a newcomer
+    // when the match started within a few seconds of them.
+    if (!Slots[0].Player.IsValid() || !Slots[1].Player.IsValid())
+    {
+        BothHereAt = -1.0f;
+    }
+    else if (BothHereAt < 0.0f)
+    {
+        BothHereAt = Now();
+    }
+    const bool bSettled = BothHereAt >= 0.0f && Now() - BothHereAt >= 8.0f;
     EBattleWaitingForPlayersState State;
     if (!Slots[0].bTaken && !Slots[1].bTaken)
     {
@@ -310,7 +321,7 @@ void UFDSBattleAuthority::UpdateWaitingState()
     {
         State = EBattleWaitingForPlayersState::WaitingForPlayerReadyUp;
     }
-    else if (bDLCWaitExpired || (DLCComplete.Contains(Slots[0].Player) && DLCComplete.Contains(Slots[1].Player)))
+    else if (bSettled && (bDLCWaitExpired || (DLCComplete.Contains(Slots[0].Player) && DLCComplete.Contains(Slots[1].Player))))
     {
         State = EBattleWaitingForPlayersState::Ready;
     }
@@ -794,6 +805,29 @@ int32 UFDSBattleAuthority::NextStage() const
     return Stage(CurrentStage + 1) ? CurrentStage + 1 : CurrentStage;
 }
 
+// The game learns which side it is on from a change to _battleLabel, and only deck widgets that already exist hear it.
+// The opponent's decks are part of the player's own desk, so a side given at join arrives too early: they never listen
+// for power changes and read 0. A player's own decks are set up once both sides are known, and any later change would
+// flip them to the opponent. So each side is given once, a little after joining (within the 8 s countdown hold).
+void UFDSBattleAuthority::GiveSides()
+{
+    for (int32 i = 0; i < 2; ++i)
+    {
+        if (SideAt[i] < 0.0f || Now() < SideAt[i])
+        {
+            continue;
+        }
+        SideAt[i] = -1.0f;
+        AHypePlayerState* Player = Slots[i].Player.Get();
+        if (Player && Slots[i].State.IsValid())
+        {
+            Slots[i].State->_battleLabel = LabelOf(i);
+            Player->ForceNetUpdate();
+            UE_LOG(LogFDS, Display, TEXT("FDS: battle: player %d told side %s"), Player->PlayerId, i == 0 ? TEXT("A") : TEXT("B"));
+        }
+    }
+}
+
 void UFDSBattleAuthority::DriveStages()
 {
     const FMultiplayerGameStage* S = Stage(CurrentStage);
@@ -801,6 +835,7 @@ void UFDSBattleAuthority::DriveStages()
     {
         return;
     }
+    GiveSides();
     const EMultiplayerGameplayStage Type = S->Stage;
     const bool bTimeUp = S->ServerWorldTimeStageEnd != -1.0f && Now() >= S->ServerWorldTimeStageEnd;
     if (Type == EMultiplayerGameplayStage::Battle_WaitForPlayers)
@@ -891,7 +926,7 @@ void UFDSBattleAuthority::OnPlayerJoined(AHypePlayerState* Player)
     }
     const int32 Index = Slots[0].bTaken ? 1 : Slots[1].bTaken ? 0 : FMath::RandRange(0, 1);
     UBattlePlayerState* State = Player->_battleState;
-    State->_battleLabel = LabelOf(Index);
+    SideAt[Index] = Now() + 5.0f; // see GiveSides
     State->_hitPoints = MaxHitPoints;
     State->SetIsReplicated(true);
     Slots[Index].Player = Player;

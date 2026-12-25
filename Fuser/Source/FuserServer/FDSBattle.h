@@ -43,6 +43,9 @@ private:
 
     TSet<TWeakObjectPtr<AHypePlayerState>> DLCComplete;
     bool bDLCWaitExpired = false;
+    float BothHereAt = -1.0f; // when the second player arrived
+    void GiveSides();
+    float SideAt[2] = { -1.0f, -1.0f }; // when each new player is told their side; see GiveSides
     bool bStageDone = false;
     bool bForfeit = false;
     float StageEnteredAt = 0.0f;
