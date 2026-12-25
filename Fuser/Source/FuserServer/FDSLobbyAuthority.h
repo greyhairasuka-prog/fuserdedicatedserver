@@ -51,8 +51,8 @@ public:
     void Start(AHypeGameState* InGameState, UMultiplayerGameplayState* InMps, URequestMgr* InRequestMgr, bool bInMainStage);
     void Stop();
     void Tick(float DeltaSeconds);
-    void OnPlayerJoined(AHypePlayerState* Player);
-    void OnPlayerLeft(AHypePlayerState* Player);
+    virtual void OnPlayerJoined(AHypePlayerState* Player);
+    virtual void OnPlayerLeft(AHypePlayerState* Player);
 
     // IHypeServerAuthority
     virtual void OnSetHypeUserId(AHypePlayerState* Player) override;
@@ -79,7 +79,7 @@ public:
     bool IsPublicSession() const { return ServerAccessState == EServerAccessState::PublicServer; }
     bool IsMainStage() const { return bMainStage; }
 
-private:
+protected: // UFDSBattleAuthority builds on the clock, players and stage helpers
     UMultiplayerGameplayState* Mps() const;
     TArray<AHypePlayerState*> Players(const AHypePlayerState* Except = nullptr) const;
     FMultiplayerGameStage* Stage(int32 Index) const;
@@ -87,8 +87,8 @@ private:
     float Now() const;
 
     // lobby
-    void BuildStages();                                                      // FUN_14062f670
-    void SetStage(int32 Index);                                              // FUN_140636bf0
+    virtual void BuildStages();                                                   // FUN_14062f670
+    virtual void SetStage(int32 Index);                                           // FUN_140636bf0
     EMultiplayerTeam TeamForNewPlayer(const AHypePlayerState* Player) const; // FUN_140705120
     void SetTeam(AHypePlayerState* Player, EMultiplayerTeam Team);           // FUN_1406963e0
     void AssignDJIndices();                                                  // FUN_140636630
@@ -113,7 +113,7 @@ private:
     AHypePlayerState* PlayerForDJIndex(int32 DJIndex) const;    // FUN_140632360
     bool StageCounts(const FMultiplayerGameStage& S) const;     // the DJ / measure-count test in FUN_140632050
     int32 StageForMeasure(int32 Measure) const;                 // FUN_140632050 (MPS slot +0x430)
-    void DriveStages();
+    virtual void DriveStages();
     void ShuffleDJOrder();                                      // MPS slot +0x498, FUN_140637660
     void PlaceResultsWithoutHottestMix();                       // FUN_140636bf0 case RoundComplete_FarShot
     void CollapseHottestMix(const TCHAR* Why);                  // FUN_140636bf0 case RoundComplete_FarShot, no winner

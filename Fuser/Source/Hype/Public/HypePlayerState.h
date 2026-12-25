@@ -11,6 +11,7 @@
 class UDJPlayerState;
 class UInstrumentCelData;
 class UResultsState;
+class UBattlePlayerState;
 
 
 // /Script/Hype.HypePlayerState (parent /Script/Engine.PlayerState)
@@ -108,6 +109,11 @@ public:
     // default subobject "ResultsState"
     UPROPERTY(VisibleAnywhere)
     UResultsState* _resultsState;
+
+
+    // default subobject "BattleState" (hand-added for Battle mode; replicated only there)
+    UPROPERTY(VisibleAnywhere)
+    UBattlePlayerState* _battleState;
 
 
     UFUNCTION()

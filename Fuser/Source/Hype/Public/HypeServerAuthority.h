@@ -26,6 +26,9 @@ public:
     virtual void OnSendSignatureMove(AHypePlayerState* Player) = 0;
     virtual void OnLeaderKickPlayer(AHypePlayerState* Leader, AHypePlayerState* Target) = 0;
     virtual void OnToggleAfkChecks(AHypePlayerState* Player) = 0;
+    // Battle mode only.
+    virtual void OnSetDLCDownloadState(AHypePlayerState* Player, EDLCDownloadState State) {}
+    virtual void OnBattleDeploySuperDrop(AHypePlayerState* Player) {}
     // A DJ action RPC, as the action item listeners replay (UniqueId assigned by the authority).
     virtual void OnRecordAction(AHypePlayerState* Player, FMultiplayerActionItemEntry& Item) = 0;
     // An effect / instrument parameter update, as an item of the sender's _multiplayerFXParams / _multiplayerInstrumentParams.

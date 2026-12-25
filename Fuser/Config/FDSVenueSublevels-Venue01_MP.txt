@@ -1,0 +1,16 @@
+/Game/Gameplay/SL_Gameplay
+/Game/Maps/Maps_Shared/SL_VenueShared_StageKit
+/Game/Maps/Venue01/Sublevels/SL_Venue01_Cameras
+/Game/Maps/Venue01/Sublevels/SL_Venue01_Character
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_Crowd_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_Environment_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageBackStageHigh_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageBackStage_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageFarLeft_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageFarRight_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageFar_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageLeftBackStage_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageLeft_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageRightBackStage_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_FoliageRight_MP
+/Game/Maps/Venue01_MP/Sublevels/SL_Venue01_MP_Skybox_Night

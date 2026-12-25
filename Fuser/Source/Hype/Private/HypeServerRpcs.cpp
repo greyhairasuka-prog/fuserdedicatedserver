@@ -387,7 +387,13 @@ void AHypePlayerState::ServerSetPlatformUserId_Implementation(const FString& pla
 bool AHypePlayerState::ServerSetPlatformUserId_Validate(const FString& platformUserId) { return true; }
 void AHypePlayerState::ServerSetXP_Implementation(int32 xp) { _hypeXP = xp; }
 bool AHypePlayerState::ServerSetXP_Validate(int32 xp) { return true; }
-void AHypePlayerState::ServerSetDLCDownloadState_Implementation(EDLCDownloadState downloadState) {} // non-replicated server field
+void AHypePlayerState::ServerSetDLCDownloadState_Implementation(EDLCDownloadState downloadState)
+{
+    if (IHypeServerAuthority* Authority = IHypeServerAuthority::Get(this))
+    {
+        Authority->OnSetDLCDownloadState(this, downloadState);
+    }
+}
 bool AHypePlayerState::ServerSetDLCDownloadState_Validate(EDLCDownloadState downloadState) { return true; }
 // The client reports that it applied its state-of-the-world snapshot (FUN_140699ac0 -> FUN_14083e570); FUSER only
 // stores it in a non-replicated server field. Logged: it confirms the snapshot reached and satisfied the client.

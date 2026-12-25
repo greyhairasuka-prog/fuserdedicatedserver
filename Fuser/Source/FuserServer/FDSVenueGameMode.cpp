@@ -2,6 +2,9 @@
 #include "FuserServer.h"
 #include "FDSGameSession.h"
 #include "FDSLobbyAuthority.h"
+#include "FDSBattle.h"
+#include "BattleMultiplayerGameplayState.h"
+#include "HypeGameStateMultiplayerBattle.h"
 #include "FDSAdmission.h"
 #include "FDSBeacon.h"
 #include "FDSMainStage.h"
@@ -43,6 +46,10 @@ void AFDSVenueGameMode::InitGame(const FString& MapName, const FString& Options,
     if (FDSMainStage::IsEnabled())
     {
         GameStateClass = AHypeGameStateMainStage::StaticClass();
+    }
+    else if (UFDSBattleAuthority::IsEnabled())
+    {
+        GameStateClass = AHypeGameStateMultiplayerBattle::StaticClass();
     }
     Super::InitGame(MapName, Options, ErrorMessage);
     if (FDSMainStage::IsEnabled() && GameSession)
@@ -87,9 +94,14 @@ void AFDSVenueGameMode::StartPlay()
         Mps = MainStage->MultiplayerGameplayState;
         Requests = MainStage->RequestMgr;
     }
+    else if (AHypeGameStateMultiplayerBattle* Battle = Cast<AHypeGameStateMultiplayerBattle>(GameState))
+    {
+        Mps = Battle->MultiplayerGameplayState;
+        Requests = Battle->RequestMgr;
+    }
     if (Mps)
     {
-        Lobby = NewObject<UFDSLobbyAuthority>(this);
+        Lobby = UFDSBattleAuthority::IsEnabled() && !FDSMainStage::IsEnabled() ? NewObject<UFDSBattleAuthority>(this) : NewObject<UFDSLobbyAuthority>(this);
         Lobby->Start(Cast<AHypeGameState>(GameState), Mps, Requests, FDSMainStage::IsEnabled());
         FFDSRegistration::Get().Start(GetWorld()); // fuserd: registers on the next tick
         FDSBeacon::Start(GetWorld(), Lobby);       // the session browser's beacon on the game port + 100

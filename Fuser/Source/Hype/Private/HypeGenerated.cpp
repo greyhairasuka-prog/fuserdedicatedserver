@@ -8,6 +8,7 @@
 #include "GameplayGameModeBase.h"
 #include "HypeActor.h"
 #include "HypeActorComponent.h"
+#include "BattlePlayerState.h"
 #include "HypeGameState.h"
 #include "HypeGameStateVenue.h"
 #include "HypeGameStateMainStage.h"
@@ -257,6 +258,7 @@ AHypePlayerState::AHypePlayerState(const FObjectInitializer& ObjectInitializer) 
     _serverAccessState = EServerAccessState::NotSet;
     _mainStageVoiceChatGroupID = -1;
     _resultsState = CreateDefaultSubobject<UResultsState>(TEXT("ResultsState"));
+    _battleState = CreateDefaultSubobject<UBattlePlayerState>(TEXT("BattleState"));
 }
 
 void AHypePlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

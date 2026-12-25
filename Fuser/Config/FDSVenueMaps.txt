@@ -4,3 +4,4 @@
 /Game/Maps/Venue04/Venue04
 /Game/Maps/Venue05/Venue05
 /Game/Maps/Venue06/Venue06
+/Game/Maps/Venue01_MP/Venue01_MP
