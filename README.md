@@ -1,9 +1,10 @@
 # FDS: FUSER Dedicated Server
 
-FDS is a dedicated server for the online multiplayer of **FUSER** (Harmonix, 2020). It is an Unreal Engine 4.24.3 project that serves unmodified FUSER clients (EGS v1.4.2, network version `10402`). It reproduces the server side of FUSER's freestyle sessions and Main Stage events. It contains no FUSER content.
+FDS is a dedicated server for the online multiplayer of **FUSER** (Harmonix, 2020). It is an Unreal Engine 4.24.3 project that serves unmodified FUSER clients (EGS v1.4.2, network version `10402`). It reproduces the server side of FUSER's freestyle sessions, Battles and Main Stage events. **Battle mode is working.** It contains no FUSER content.
 
 ## Features
 
+- **Battle mode (working):** two-player matches with deck power, timing bonuses, crowd requests, tempo sync, results and crowns. It needs a fuserd with Battle support, such as [this fork](https://github.com/greyhairasuka-prog/fuserd). Tested with two players. `FDS_BATTLE_REQUESTS=0` turns crowd requests off.
 - **Freestyle sessions:**
   - lobby (teams, DJ queue, readiness, leader, an optional public lobby timer)
   - sets: music clock, stage driver, DJ actions replayed to every listener, live requests
@@ -169,6 +170,8 @@ mkdir -p build/docker
 cp docker/Dockerfile docker/entrypoint.sh docker/README.md build/docker/
 cd build/package-linux/LinuxServer
 chmod 755 FuserServerServer.sh Fuser/Binaries/Linux/FuserServerServer
+# Battle mode's disc list, used to check crowd requests
+mkdir -p Fuser/Config && cp ../../../Fuser/Config/FDSBattleCels.txt Fuser/Config/
 tar --exclude=./Fuser/Saved --exclude='*.debug' --exclude='*.sym' --owner=0 --group=0 \
     -czf ../../docker/fds-server-linux.tar.gz .
 cd ../../docker
